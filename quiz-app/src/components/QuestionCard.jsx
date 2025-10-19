@@ -1,27 +1,23 @@
-import { useState } from "react";
-
-export default function QuestionCard({ question, onAnswer }) {
-  const [selected, setSelected] = useState(null);
-
-  const answers = [...question.incorrect_answers, question.correct_answer]
-    .sort(() => Math.random() - 0.5);
-
+export default function QuestionCard({ question, current, total, onAnswer }) {
   return (
-    <div className="p-4 bg-white rounded shadow">
-      <h2 className="text-lg font-semibold mb-4"
-          dangerouslySetInnerHTML={{__html: question.question}} />
-
-      {answers.map((answer, idx) => (
-        <button key={idx}
-          onClick={() => {
-            setSelected(answer);
-            onAnswer(answer === question.correct_answer);
-          }}
-          className={`block w-full p-2 mb-2 border rounded
-            ${selected === answer ? "bg-blue-200" : "bg-gray-100"}`}>
-          <span dangerouslySetInnerHTML={{__html: answer}} />
-        </button>
-      ))}
+    <div className="text-center">
+      <h2 className="text-lg font-semibold mb-2 text-gray-700">
+        Question {current} of {total}
+      </h2>
+      <p
+        className="text-xl font-medium mb-6 text-gray-800"
+        dangerouslySetInnerHTML={{ __html: question.question }}
+      />
+      <div className="grid grid-cols-1 gap-3">
+        {question.answers.map((answer, i) => (
+          <button
+            key={i}
+            onClick={() => onAnswer(answer)}
+            className="bg-purple-100 hover:bg-purple-200 text-purple-700 py-2 px-4 rounded-xl"
+            dangerouslySetInnerHTML={{ __html: answer }}
+          />
+        ))}
+      </div>
     </div>
   );
 }

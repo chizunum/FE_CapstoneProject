@@ -1,49 +1,72 @@
-import { useState } from "react";
-import axios from "axios";
+import { useEffect, useState } from "react";
 import QuizStart from "./components/QuizStart";
 import QuestionCard from "./components/QuestionCard";
 import ScoreSummary from "./components/ScoreSummary";
 
-function App() {
+export default function App() {
   const [questions, setQuestions] = useState([]);
-  const [current, setCurrent] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [score, setScore] = useState(0);
-  const [stage, setStage] = useState("start");
+  const [quizStarted, setQuizStarted] = useState(false);
+  const [quizEnded, setQuizEnded] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const startQuiz = async ({ category, difficulty, amount }) => {
-    const url = `https://opentdb.com/api.php?amount=${amount}&difficulty=${difficulty}&type=multiple${category ? `&category=${category}` : ""}`;
-    const res = await axios.get(url);
-    setQuestions(res.data.results);
-    setStage("quiz");
-    setCurrent(0);
-    setScore(0);
-  };
-
-  const handleAnswer = (isCorrect) => {
-    if (isCorrect) setScore(score + 1);
-    if (current + 1 < questions.length) {
-      setCurrent(current + 1);
-    } else {
-      setStage("finished");
+  const fetchQuiz = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("https://opentdb.com/api.php?amount=10&type=multiple");
+      const data = await res.json();
+      const formatted = data.results.map(q => ({
+        ...q,
+        answers: [...q.incorrect_answers, q.correct_answer].sort(() => Math.random() - 0.5)
+      }));
+      setQuestions(formatted);
+    } catch (error) {
+      console.error("Error fetching quiz:", error);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const restart = () => setStage("start");
+  const handleStart = () => {
+    setQuizStarted(true);
+    fetchQuiz();
+  };
+
+  const handleAnswer = (answer) => {
+    const current = questions[currentIndex];
+    if (answer === current.correct_answer) setScore(prev => prev + 1);
+
+    if (currentIndex + 1 < questions.length) {
+      setCurrentIndex(prev => prev + 1);
+    } else {
+      setQuizEnded(true);
+    }
+  };
+
+  const handleRestart = () => {
+    setScore(0);
+    setCurrentIndex(0);
+    setQuizEnded(false);
+    setQuizStarted(false);
+  };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      {stage === "start" && <QuizStart onStart={startQuiz} />}
-      {stage === "quiz" && (
-        <QuestionCard
-          question={questions[current]}
-          onAnswer={handleAnswer}
-        />
-      )}
-      {stage === "finished" && (
-        <ScoreSummary score={score} total={questions.length} onRestart={restart} />
-      )}
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-indigo-600 to-purple-500 p-4">
+      <div className="bg-white shadow-2xl rounded-2xl p-6 w-full max-w-xl">
+        {!quizStarted && <QuizStart onStart={handleStart} loading={loading} />}
+        {quizStarted && !quizEnded && questions.length > 0 && (
+          <QuestionCard
+            question={questions[currentIndex]}
+            current={currentIndex + 1}
+            total={questions.length}
+            onAnswer={handleAnswer}
+          />
+        )}
+        {quizEnded && (
+          <ScoreSummary score={score} total={questions.length} onRestart={handleRestart} />
+        )}
+      </div>
     </div>
   );
 }
-
-export default App;

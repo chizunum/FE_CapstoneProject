@@ -1,11 +1,15 @@
 export default function ScoreSummary({ score, total, onRestart }) {
   return (
-    <div className="p-6 text-center">
-      <h1 className="text-2xl font-bold">Quiz Finished!</h1>
-      <p className="text-lg mt-2">Score: {score} / {total}</p>
-      <button onClick={onRestart}
-              className="mt-4 px-4 py-2 bg-green-500 text-white rounded">
-        Try Again
+    <div className="text-center">
+      <h1 className="text-2xl font-bold text-green-600 mb-4">Quiz Completed!</h1>
+      <p className="text-lg text-gray-700 mb-4">
+        You scored <span className="font-bold">{score}</span> out of {total}
+      </p>
+      <button
+        onClick={onRestart}
+        className="bg-indigo-600 text-white px-6 py-3 rounded-xl hover:bg-indigo-700"
+      >
+        Restart Quiz
       </button>
     </div>
   );
